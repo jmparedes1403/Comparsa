@@ -1,0 +1,771 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>El Drac de Sant Jordi - Solicitudes de Canciones</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --primary-red: #DC3545;
+            --primary-gold: #FFD700;
+            --light-gold: #FFF8DC;
+            --spotify-green: #1DB954;
+            --light-gray: #F8F9FA;
+            --medium-gray: #6C757D;
+            --dark-gray: #343A40;
+            --white: #FFFFFF;
+            --light-blue: #E3F2FD;
+            --success-green: #28A745;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Segoe UI', Roboto, sans-serif;
+            background: linear-gradient(135deg, var(--white) 0%, var(--light-gray) 50%, var(--light-gold) 100%);
+            color: var(--dark-gray);
+            min-height: 100vh;
+            line-height: 1.6;
+        }
+
+        .hero-section {
+            text-align: center;
+            padding: 60px 20px 40px;
+            background: linear-gradient(135deg, var(--white) 0%, rgba(255, 215, 0, 0.1) 100%);
+        }
+
+        .hero-title {
+            font-size: clamp(2.5rem, 8vw, 4rem);
+            font-weight: 700;
+            letter-spacing: -0.02em;
+            margin-bottom: 16px;
+            background: linear-gradient(135deg, var(--primary-red) 0%, var(--primary-gold) 100%);
+            background-clip: text;
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .hero-subtitle {
+            font-size: 1.25rem;
+            color: var(--medium-gray);
+            font-weight: 500;
+            margin-bottom: 12px;
+        }
+
+        .hero-description {
+            font-size: 1.1rem;
+            color: var(--medium-gray);
+            max-width: 600px;
+            margin: 0 auto 40px;
+            line-height: 1.6;
+        }
+
+        .dragon-icon {
+            display: inline-block;
+            font-size: 3.5rem;
+            margin-bottom: 20px;
+            filter: drop-shadow(0 4px 12px rgba(220, 53, 69, 0.3));
+            animation: float 6s ease-in-out infinite;
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-8px); }
+        }
+
+        .form-container {
+            max-width: 700px;
+            margin: 0 auto;
+            padding: 0 20px 60px;
+        }
+
+        .form-card {
+            background: var(--white);
+            border-radius: 24px;
+            padding: 40px;
+            box-shadow: 
+                0 4px 20px rgba(0, 0, 0, 0.08),
+                0 1px 3px rgba(0, 0, 0, 0.05);
+            border: 1px solid rgba(0, 0, 0, 0.05);
+        }
+
+        .form-section {
+            margin-bottom: 28px;
+        }
+
+        .form-label {
+            display: block;
+            font-size: 1rem;
+            font-weight: 600;
+            color: var(--dark-gray);
+            margin-bottom: 8px;
+            letter-spacing: -0.01em;
+        }
+
+        .form-input, .form-textarea {
+            width: 100%;
+            padding: 16px 20px;
+            border: 2px solid #E9ECEF;
+            border-radius: 16px;
+            background: var(--white);
+            color: var(--dark-gray);
+            font-size: 16px;
+            font-family: inherit;
+            transition: all 0.3s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+        }
+
+        .form-input::placeholder, .form-textarea::placeholder {
+            color: var(--medium-gray);
+        }
+
+        .form-input:focus, .form-textarea:focus {
+            outline: none;
+            border-color: var(--spotify-green);
+            box-shadow: 0 0 0 4px rgba(29, 185, 84, 0.1);
+            background: var(--white);
+        }
+
+        .form-textarea {
+            min-height: 100px;
+            resize: vertical;
+        }
+
+        .search-container {
+            position: relative;
+        }
+
+        .search-input {
+            position: relative;
+        }
+
+        .search-icon {
+            position: absolute;
+            right: 16px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--medium-gray);
+            font-size: 1.2rem;
+        }
+
+        .spotify-results {
+            position: absolute;
+            top: 100%;
+            left: 0;
+            right: 0;
+            background: var(--white);
+            border-radius: 16px;
+            border: 2px solid #E9ECEF;
+            max-height: 350px;
+            overflow-y: auto;
+            z-index: 1000;
+            display: none;
+            box-shadow: 0 8px 30px rgba(0, 0, 0, 0.12);
+            margin-top: 4px;
+        }
+
+        .spotify-results.show {
+            display: block;
+            animation: fadeInUp 0.3s ease-out;
+        }
+
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(-10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .spotify-result {
+            padding: 16px 20px;
+            border-bottom: 1px solid #F1F3F4;
+            cursor: pointer;
+            transition: background 0.2s ease;
+            display: flex;
+            align-items: center;
+            gap: 16px;
+        }
+
+        .spotify-result:hover {
+            background: rgba(29, 185, 84, 0.05);
+        }
+
+        .spotify-result:last-child {
+            border-bottom: none;
+            border-bottom-left-radius: 16px;
+            border-bottom-right-radius: 16px;
+        }
+
+        .spotify-result:first-child {
+            border-top-left-radius: 16px;
+            border-top-right-radius: 16px;
+        }
+
+        .song-artwork {
+            width: 56px;
+            height: 56px;
+            border-radius: 12px;
+            object-fit: cover;
+            background: var(--light-gray);
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+        }
+
+        .song-info {
+            flex: 1;
+        }
+
+        .song-title {
+            font-weight: 600;
+            color: var(--dark-gray);
+            margin-bottom: 4px;
+            font-size: 1rem;
+        }
+
+        .song-artist {
+            color: var(--medium-gray);
+            font-size: 0.9rem;
+            font-weight: 400;
+        }
+
+        .spotify-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            background: var(--spotify-green);
+            color: white;
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            box-shadow: 0 2px 6px rgba(29, 185, 84, 0.2);
+        }
+
+        .genre-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
+            gap: 12px;
+            margin-top: 12px;
+        }
+
+        .genre-chip {
+            background: var(--light-gray);
+            border: 2px solid transparent;
+            color: var(--dark-gray);
+            padding: 12px 16px;
+            border-radius: 20px;
+            font-size: 0.9rem;
+            font-weight: 500;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .genre-chip:hover {
+            background: rgba(29, 185, 84, 0.1);
+            border-color: var(--spotify-green);
+            transform: translateY(-1px);
+        }
+
+        .genre-chip.selected {
+            background: var(--spotify-green);
+            border-color: var(--spotify-green);
+            color: white;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(29, 185, 84, 0.3);
+        }
+
+        .submit-button {
+            width: 100%;
+            padding: 20px 24px;
+            background: linear-gradient(135deg, var(--spotify-green) 0%, #1ed760 100%);
+            color: white;
+            border: none;
+            border-radius: 16px;
+            font-size: 18px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+            box-shadow: 0 6px 20px rgba(29, 185, 84, 0.3);
+            margin-top: 32px;
+        }
+
+        .submit-button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 30px rgba(29, 185, 84, 0.4);
+        }
+
+        .submit-button:active {
+            transform: translateY(0);
+        }
+
+        .submit-button:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .message {
+            padding: 20px;
+            border-radius: 16px;
+            margin: 24px 0;
+            font-weight: 500;
+            text-align: center;
+            display: none;
+            animation: slideIn 0.4s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+        }
+
+        .success-message {
+            background: rgba(40, 167, 69, 0.1);
+            border: 2px solid rgba(40, 167, 69, 0.2);
+            color: var(--success-green);
+        }
+
+        .error-message {
+            background: rgba(220, 53, 69, 0.1);
+            border: 2px solid rgba(220, 53, 69, 0.2);
+            color: var(--primary-red);
+        }
+
+        @keyframes slideIn {
+            from { 
+                opacity: 0; 
+                transform: translateY(-10px); 
+            }
+            to { 
+                opacity: 1; 
+                transform: translateY(0); 
+            }
+        }
+
+        .loading-spinner {
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            border: 2px solid rgba(255, 255, 255, 0.3);
+            border-radius: 50%;
+            border-top-color: #fff;
+            animation: spin 1s ease-in-out infinite;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        .no-results {
+            padding: 20px;
+            text-align: center;
+            color: var(--medium-gray);
+            font-style: italic;
+        }
+
+        .floating-decoration {
+            position: fixed;
+            pointer-events: none;
+            z-index: -1;
+            opacity: 0.05;
+        }
+
+        .decoration-1 {
+            top: 10%;
+            right: 10%;
+            font-size: 4rem;
+            animation: float 8s ease-in-out infinite;
+        }
+
+        .decoration-2 {
+            bottom: 20%;
+            left: 5%;
+            font-size: 3rem;
+            animation: float 12s ease-in-out infinite reverse;
+        }
+
+        .decoration-3 {
+            top: 60%;
+            right: 15%;
+            font-size: 2.5rem;
+            animation: float 10s ease-in-out infinite;
+        }
+
+        @media (max-width: 768px) {
+            .form-card {
+                padding: 28px 20px;
+                margin: 0 16px;
+                border-radius: 20px;
+            }
+
+            .hero-section {
+                padding: 40px 20px 30px;
+            }
+
+            .genre-grid {
+                grid-template-columns: repeat(auto-fill, minmax(100px, 1fr));
+                gap: 8px;
+            }
+
+            .genre-chip {
+                padding: 10px 12px;
+                font-size: 0.85rem;
+            }
+
+            .song-artwork {
+                width: 48px;
+                height: 48px;
+            }
+
+            .submit-button {
+                font-size: 16px;
+                padding: 18px 20px;
+            }
+        }
+
+        .search-loading {
+            padding: 20px;
+            text-align: center;
+            color: var(--medium-gray);
+        }
+    </style>
+</head>
+<body>
+    <div class="floating-decoration decoration-1">🎵</div>
+    <div class="floating-decoration decoration-2">🎶</div>
+    <div class="floating-decoration decoration-3">🎼</div>
+
+    <div class="hero-section">
+        <div class="dragon-icon">🐲</div>
+        <h1 class="hero-title">El Drac de Sant Jordi</h1>
+        <p class="hero-subtitle">Comparsa Cristiana</p>
+        <p class="hero-description">
+            ¡Encuentra y solicita tu canción favorita! Busca en nuestra base de datos y añádela automáticamente a la playlist de la fiesta.
+        </p>
+    </div>
+
+    <div class="form-container">
+        <div class="form-card">
+            <form id="songRequestForm">
+                <div class="form-section">
+                    <label for="songSearch" class="form-label">🔍 Buscar canción</label>
+                    <div class="search-container">
+                        <div class="search-input">
+                            <input 
+                                type="text" 
+                                id="songSearch" 
+                                class="form-input" 
+                                placeholder="Escribe el nombre de una canción o artista..."
+                                autocomplete="off"
+                            >
+                            <span class="search-icon">🎵</span>
+                        </div>
+                        <div id="spotifyResults" class="spotify-results"></div>
+                    </div>
+                </div>
+
+                <div class="form-section">
+                    <label for="songTitle" class="form-label">🎶 Canción seleccionada *</label>
+                    <input 
+                        type="text" 
+                        id="songTitle" 
+                        name="songTitle" 
+                        class="form-input" 
+                        placeholder="Selecciona una canción de arriba o escríbela manualmente"
+                        required
+                    >
+                </div>
+
+                <div class="form-section">
+                    <label for="artist" class="form-label">🎤 Artista</label>
+                    <input 
+                        type="text" 
+                        id="artist" 
+                        name="artist" 
+                        class="form-input" 
+                        placeholder="Nombre del artista o grupo"
+                    >
+                </div>
+
+                <div class="form-section">
+                    <label class="form-label">🎸 Género Musical</label>
+                    <div class="genre-grid">
+                        <div class="genre-chip" data-genre="Pop">Pop</div>
+                        <div class="genre-chip" data-genre="Rock">Rock</div>
+                        <div class="genre-chip" data-genre="Reggaeton">Reggaeton</div>
+                        <div class="genre-chip" data-genre="Salsa">Salsa</div>
+                        <div class="genre-chip" data-genre="Bachata">Bachata</div>
+                        <div class="genre-chip" data-genre="Merengue">Merengue</div>
+                        <div class="genre-chip" data-genre="Flamenco">Flamenco</div>
+                        <div class="genre-chip" data-genre="Latino">Latino</div>
+                        <div class="genre-chip" data-genre="80s/90s">80s/90s</div>
+                        <div class="genre-chip" data-genre="Balada">Balada</div>
+                        <div class="genre-chip" data-genre="Otro">Otro</div>
+                    </div>
+                    <input type="hidden" id="genre" name="genre">
+                </div>
+
+                <div class="form-section">
+                    <label for="requesterName" class="form-label">👤 Tu nombre *</label>
+                    <input 
+                        type="text" 
+                        id="requesterName" 
+                        name="requesterName" 
+                        class="form-input" 
+                        placeholder="¿Cómo te llamas?"
+                        required
+                    >
+                </div>
+
+                <div class="form-section">
+                    <label for="comments" class="form-label">💭 Comentarios o dedicatoria</label>
+                    <textarea 
+                        id="comments" 
+                        name="comments" 
+                        class="form-textarea" 
+                        placeholder="¿Algún comentario especial? ¿Es para dedicar a alguien? ¿Por qué esta canción?"
+                    ></textarea>
+                </div>
+
+                <button type="submit" class="submit-button" id="submitBtn">
+                    🎉 Añadir a la playlist
+                </button>
+            </form>
+
+            <div id="successMessage" class="message success-message">
+                ¡Perfecto! Tu canción se ha añadido a nuestra playlist 🎉
+            </div>
+
+            <div id="errorMessage" class="message error-message">
+                Error al enviar la solicitud. Por favor, inténtalo de nuevo.
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // URL del webhook configurada
+        const WEBHOOK_URL = 'https://script.google.com/macros/s/AKfycbxih_NoDMxX6iIOUmHhGL_KggJ6INzzGec6gHl1-FNdw-hud4g9bbbyNEVZYTH16YdleA/exec';
+        
+        // Variables para la búsqueda
+        let searchTimeout;
+        const spotifyResults = document.getElementById('spotifyResults');
+        const songSearch = document.getElementById('songSearch');
+        const songTitle = document.getElementById('songTitle');
+        const artist = document.getElementById('artist');
+        
+        // Base de datos de canciones populares
+        const popularSongs = [
+            { name: 'Despacito', artist: 'Luis Fonsi ft. Daddy Yankee', genre: 'Reggaeton' },
+            { name: 'Macarena', artist: 'Los Del Rio', genre: 'Latino' },
+            { name: 'Bohemian Rhapsody', artist: 'Queen', genre: 'Rock' },
+            { name: 'Shape of You', artist: 'Ed Sheeran', genre: 'Pop' },
+            { name: 'Blinding Lights', artist: 'The Weeknd', genre: 'Pop' },
+            { name: 'Imagine', artist: 'John Lennon', genre: 'Rock' },
+            { name: 'Hotel California', artist: 'Eagles', genre: 'Rock' },
+            { name: 'La Vida Es Una Fiesta', artist: 'Manu Chao', genre: 'Latino' },
+            { name: 'Bamboléo', artist: 'Gipsy Kings', genre: 'Flamenco' },
+            { name: 'Vivir Mi Vida', artist: 'Marc Anthony', genre: 'Salsa' },
+            { name: 'Propuesta Indecente', artist: 'Romeo Santos', genre: 'Bachata' },
+            { name: 'El Perdón', artist: 'Nicky Jam & Enrique Iglesias', genre: 'Reggaeton' },
+            { name: 'Cuéntame', artist: 'Jesse & Joy', genre: 'Pop' },
+            { name: 'Menta y Canela', artist: 'Raly Barrionuevo', genre: 'Folk' },
+            { name: 'Con Altura', artist: 'Rosalía & J Balvin', genre: 'Reggaeton' },
+            { name: 'Tusa', artist: 'Karol G ft. Nicki Minaj', genre: 'Reggaeton' },
+            { name: 'Danza Kuduro', artist: 'Don Omar ft. Lucenzo', genre: 'Reggaeton' },
+            { name: 'Felices los 4', artist: 'Maluma', genre: 'Reggaeton' },
+            { name: 'La Tortura', artist: 'Shakira ft. Alejandro Sanz', genre: 'Pop' },
+            { name: 'Corazón Partío', artist: 'Alejandro Sanz', genre: 'Pop' },
+            { name: 'Bailando', artist: 'Enrique Iglesias', genre: 'Pop' },
+            { name: 'Gasolina', artist: 'Daddy Yankee', genre: 'Reggaeton' },
+            { name: 'Me Rehúso', artist: 'Danny Ocean', genre: 'Pop' },
+            { name: 'Chantaje', artist: 'Shakira ft. Maluma', genre: 'Pop' },
+            { name: 'Havana', artist: 'Camila Cabello', genre: 'Pop' }
+        ];
+        
+        // Configurar chips de género
+        const genreChips = document.querySelectorAll('.genre-chip');
+        const genreInput = document.getElementById('genre');
+        
+        genreChips.forEach(chip => {
+            chip.addEventListener('click', () => {
+                genreChips.forEach(c => c.classList.remove('selected'));
+                chip.classList.add('selected');
+                genreInput.value = chip.dataset.genre;
+            });
+        });
+
+        // Función mejorada para buscar canciones
+        function searchSongs(query) {
+            if (!query.trim() || query.length < 2) {
+                spotifyResults.classList.remove('show');
+                return;
+            }
+
+            const searchTerm = query.toLowerCase();
+            const results = popularSongs.filter(song => 
+                song.name.toLowerCase().includes(searchTerm) || 
+                song.artist.toLowerCase().includes(searchTerm)
+            ).slice(0, 6);
+
+            displayResults(results, query);
+        }
+
+        function displayResults(results, originalQuery) {
+            if (results.length === 0) {
+                spotifyResults.innerHTML = `
+                    <div class="no-results">
+                        No se encontraron resultados para "${originalQuery}".<br>
+                        <small>Prueba con otro término o escribe la canción manualmente.</small>
+                    </div>
+                `;
+                spotifyResults.classList.add('show');
+                return;
+            }
+
+            const html = results.map(song => `
+                <div class="spotify-result" onclick="selectSong('${song.name}', '${song.artist}', '${song.genre}')">
+                    <div class="song-artwork" style="background: linear-gradient(135deg, #1DB954, #1ed760); display: flex; align-items: center; justify-content: center; color: white; font-weight: bold; font-size: 1.2rem;">
+                        🎵
+                    </div>
+                    <div class="song-info">
+                        <div class="song-title">${song.name}</div>
+                        <div class="song-artist">${song.artist}</div>
+                    </div>
+                    <div class="spotify-badge">
+                        🎶 ${song.genre}
+                    </div>
+                </div>
+            `).join('');
+
+            spotifyResults.innerHTML = html;
+            spotifyResults.classList.add('show');
+        }
+
+        function selectSong(name, artistName, genre) {
+            songTitle.value = name;
+            artist.value = artistName;
+            songSearch.value = `${name} - ${artistName}`;
+            
+            // Auto-seleccionar el género si coincide
+            const matchingGenre = document.querySelector(`.genre-chip[data-genre="${genre}"]`);
+            if (matchingGenre) {
+                genreChips.forEach(c => c.classList.remove('selected'));
+                matchingGenre.classList.add('selected');
+                genreInput.value = genre;
+            }
+            
+            spotifyResults.classList.remove('show');
+        }
+
+        // Event listeners mejorados
+        songSearch.addEventListener('input', (e) => {
+            clearTimeout(searchTimeout);
+            searchTimeout = setTimeout(() => {
+                searchSongs(e.target.value);
+            }, 300);
+        });
+
+        songSearch.addEventListener('focus', () => {
+            if (songSearch.value.trim() && songSearch.value.length >= 2) {
+                searchSongs(songSearch.value);
+            }
+        });
+
+        // Cerrar resultados al hacer clic fuera
+        document.addEventListener('click', (e) => {
+            if (!e.target.closest('.search-container')) {
+                spotifyResults.classList.remove('show');
+            }
+        });
+
+        // Navegación con teclado
+        songSearch.addEventListener('keydown', (e) => {
+            const results = document.querySelectorAll('.spotify-result');
+            let selectedIndex = Array.from(results).findIndex(r => r.classList.contains('keyboard-selected'));
+            
+            if (e.key === 'ArrowDown') {
+                e.preventDefault();
+                if (selectedIndex < results.length - 1) {
+                    if (selectedIndex >= 0) results[selectedIndex].classList.remove('keyboard-selected');
+                    results[selectedIndex + 1].classList.add('keyboard-selected');
+                }
+            } else if (e.key === 'ArrowUp') {
+                e.preventDefault();
+                if (selectedIndex > 0) {
+                    results[selectedIndex].classList.remove('keyboard-selected');
+                    results[selectedIndex - 1].classList.add('keyboard-selected');
+                }
+            } else if (e.key === 'Enter' && selectedIndex >= 0) {
+                e.preventDefault();
+                results[selectedIndex].click();
+            }
+        });
+
+        // Manejar el envío del formulario
+        document.getElementById('songRequestForm').addEventListener('submit', async function(e) {
+            e.preventDefault();
+            
+            const submitBtn = document.getElementById('submitBtn');
+            submitBtn.disabled = true;
+            submitBtn.innerHTML = '<span class="loading-spinner"></span> Enviando...';
+            
+            const formData = new FormData(e.target);
+            const request = {
+                fecha: new Date().toLocaleString('es-ES'),
+                cancion: formData.get('songTitle'),
+                artista: formData.get('artist') || 'No especificado',
+                genero: formData.get('genre') || 'No especificado',
+                solicitante: formData.get('requesterName'),
+                comentarios: formData.get('comments') || 'Sin comentarios'
+            };
+            
+            try {
+                await fetch(WEBHOOK_URL, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    mode: 'no-cors',
+                    body: JSON.stringify(request)
+                });
+                
+                showMessage('success', '🎉 ¡Perfecto! Tu canción se ha añadido a nuestra playlist');
+                e.target.reset();
+                genreChips.forEach(c => c.classList.remove('selected'));
+                genreInput.value = '';
+                
+            } catch (error) {
+                console.error('Error al enviar:', error);
+                showMessage('error', '❌ Error al enviar la solicitud. Por favor, inténtalo de nuevo.');
+            }
+            
+            submitBtn.disabled = false;
+            submitBtn.innerHTML = '🎉 Añadir a la playlist';
+        });
+
+        function showMessage(type, message) {
+            const successDiv = document.getElementById('successMessage');
+            const errorDiv = document.getElementById('errorMessage');
+            
+            successDiv.style.display = 'none';
+            errorDiv.style.display = 'none';
+            
+            if (type === 'success') {
+                successDiv.innerHTML = message;
+                successDiv.style.display = 'block';
+                setTimeout(() => {
+                    successDiv.style.display = 'none';
+                }, 5000);
+            } else {
+                errorDiv.innerHTML = message;
+                errorDiv.style.display = 'block';
+                setTimeout(() => {
+                    errorDiv.style.display = 'none';
+                }, 5000);
+            }
+        }
+    </script>
+</body>
+</html>
